@@ -1,0 +1,44 @@
+name: APK derle
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+      - name: Zip'i ac
+        run: unzip -q -o HOTEL_THE_LAST_NIGHT.zip
+      - name: Bagimliliklar
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev build-essential
+          sudo apt-get install -y libtinfo5 || true
+          python -m pip install --upgrade "pip<24" "setuptools<66" wheel
+          pip install "cython==0.29.19" "buildozer==1.2.0" "sh<2"
+      - name: APK derle
+        working-directory: HOTEL_THE_LAST_NIGHT
+        run: buildozer -v android debug 2>&1 | tee ../build.log
+      - name: APK'yi yayinla
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: APK ${{ github.run_number }}
+          files: HOTEL_THE_LAST_NIGHT/bin/*.apk
+      - name: Hata logu
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
