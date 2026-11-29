@@ -32,15 +32,15 @@ jobs:
           sudo apt-get install -y git zip unzip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev build-essential
           sudo apt-get install -y libtinfo5 || true
           python -m pip install --upgrade "pip<24" "setuptools<66" wheel
-          pip install "cython==0.29.19" "buildozer==1.2.0" "sh<2"
+          pip install "cython==0.29.19" "buildozer==1.2.0" "sh==1.12.14" virtualenv
       - name: APK derle
         working-directory: HOTEL_THE_LAST_NIGHT
         run: |
           set -o pipefail
           buildozer -v android debug 2>&1 | tee ../build.log
-      - name: Hata ozeti son 80 satir
+      - name: Hata ozeti
         if: failure()
-        run: tail -n 80 build.log
+        run: sed 's/\x1b\[[0-9;]*m//g' build.log | grep -v "^#     " | tail -n 70
       - name: Log dosyasi
         if: always()
         uses: actions/upload-artifact@v4
