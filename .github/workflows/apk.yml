@@ -24,7 +24,8 @@ jobs:
       - name: Zip'i ac
         run: |
           unzip -q -o HOTEL_THE_LAST_NIGHT.zip
-          ls HOTEL_THE_LAST_NIGHT
+          sed -i 's/^android.ndk = 17c/android.ndk = 19b/' HOTEL_THE_LAST_NIGHT/buildozer.spec
+          grep -n "^android\." HOTEL_THE_LAST_NIGHT/buildozer.spec
       - name: Bagimliliklar
         run: |
           sudo apt-get update
