@@ -8,7 +8,10 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    timeout-minutes: 120
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,7 +22,9 @@ jobs:
           distribution: temurin
           java-version: '8'
       - name: Zip'i ac
-        run: unzip -q -o HOTEL_THE_LAST_NIGHT.zip
+        run: |
+          unzip -q -o HOTEL_THE_LAST_NIGHT.zip
+          ls HOTEL_THE_LAST_NIGHT
       - name: Bagimliliklar
         run: |
           sudo apt-get update
@@ -29,16 +34,24 @@ jobs:
           pip install "cython==0.29.19" "buildozer==1.2.0" "sh<2"
       - name: APK derle
         working-directory: HOTEL_THE_LAST_NIGHT
-        run: buildozer -v android debug 2>&1 | tee ../build.log
-      - name: APK'yi yayinla
+        run: |
+          set -o pipefail
+          buildozer -v android debug 2>&1 | tee ../build.log
+      - name: Hata ozeti son 80 satir
+        if: failure()
+        run: tail -n 80 build.log
+      - name: Log dosyasi
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+      - name: APK var mi
+        run: ls -la HOTEL_THE_LAST_NIGHT/bin/*.apk
+      - name: APK yayinla
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-${{ github.run_number }}
           name: APK ${{ github.run_number }}
           files: HOTEL_THE_LAST_NIGHT/bin/*.apk
-      - name: Hata logu
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: build-log
-          path: build.log
